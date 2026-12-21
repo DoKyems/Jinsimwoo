@@ -1,16 +1,44 @@
-# 진심우 · 매장 운영 앱
+# Jinsimwoo · 진심우 매장 운영 시스템
 
-고깃집에서 예약을 받고, 직원에게 테이블을 배정하고, 새벽에 끝난 근무를 정산하는 과정을 연결한 프로젝트입니다. 직원은 휴대폰에서, 매장에서는 예약 전용 태블릿과 정산 웹에서 같은 영업일의 기록을 확인합니다.
+**유료 의뢰 개발**　/　2026.06 – 현재　/　**매장 실사용 중**
 
-[화면과 기능](#화면과-기능) · [코드 지도](#코드-지도) · [로컬에서 실행](#로컬에서-실행) · [구현과 테스트](docs/architecture.md)
+진심우 사장님의 의뢰로 직원 앱, 근태 정산 웹, 전자 메뉴판을 개발했습니다. 영업 전에는 예약과 근무 인원을 확인하고, 영업 중에는 직원별 담당 테이블을 배정합니다. 마감 후에는 앱과 출퇴근 기기의 기록을 대조해 근무 시간을 정산합니다.
 
-![진심우 직원 앱의 예약 현황, 시간별 배정표, 월간 근무 스케줄을 왼쪽부터 나란히 표시한 화면](docs/screenshots/crew-overview.png)
+[직원 앱](apps/operations/)　·　[근태 정산 웹](apps/operations/app/office/)　·　[전자 메뉴판](apps/menu/)　·　[기능별 코드](#기능별-코드)　·　[실행 방법](#로컬에서-실행)
 
-**직원 앱 화면 원본**　[예약 현황](docs/screenshots/reservations.png) · [시간별 배정표](docs/screenshots/assignments.png) · [근무 스케줄](docs/screenshots/schedule.png)
+![직원 앱의 예약 현황, 시간별 테이블 배정, 월간 근무 일정](docs/screenshots/crew-overview.png)
 
-모든 화면은 공개본을 로컬에서 실행해 촬영했습니다. 이름, 예약, 근무 기록, 메뉴와 가격은 예시 데이터입니다.
+| [01　예약 데스크](docs/screenshots/reservations.png) | [02　테이블 배정](docs/screenshots/assignments.png) | [03　근무 일정](docs/screenshots/schedule.png) |
+| :--- | :--- | :--- |
+| 단체 손님이 두 테이블을 써도 인원은 한 번만 집계합니다. | 교체 시각이 되면 해당 시간대의 담당 테이블을 보여 줍니다. | 예정 근무자와 실제 출퇴근 기록을 구분합니다. |
 
-## 화면과 기능
+## 마감 정산과 메뉴 관리
+
+<table>
+<tr><th width="65%"><a href="apps/operations/app/office/">근태 정산 웹</a></th><th width="35%"><a href="apps/menu/">전자 메뉴판</a></th></tr>
+<tr><td align="center"><a href="docs/screenshots/payroll.png"><img src="docs/screenshots/payroll.png" alt="일별 근태와 급여, 근무 일정 대조 화면" width="100%" /></a></td><td align="center"><a href="docs/screenshots/menu.png"><img src="docs/screenshots/menu.png" alt="손님용 한우 메뉴 목록" width="100%" /></a></td></tr>
+<tr><td valign="top">캡스 엑셀과 앱 기록을 대조합니다. 출근과 퇴근 중 한쪽만 누락된 경우에도 나머지 기록을 살립니다.</td><td valign="top">손님은 메뉴와 가격을 보고, 직원은 편집기에서 사진과 순서를 바꿉니다.</td></tr>
+</table>
+
+> **새벽 00:10에 퇴근하면 어느 날 근무일까요?**  
+> 한국 시간 정오를 영업일 경계로 둡니다. 캡스에 출근 **18:00**과 퇴근 오류가 남고 앱에 **다음 날 00:10**이 기록되면, 두 시각을 같은 근무로 묶습니다. 양쪽에 모두 없는 값은 확인 대상으로 남깁니다.
+
+## 기능별 코드
+
+| 기능 | 화면 | 처리 규칙 | 테스트 |
+| :--- | :--- | :--- | :--- |
+| 예약·인원 집계 | [reservations](apps/operations/features/reservations/) | [규칙](apps/operations/domain/reservations/) | [검증](apps/operations/tests/reservations/) |
+| 테이블 배정 | [assignments](apps/operations/features/assignments/) | [규칙](apps/operations/domain/assignments/) | [검증](apps/operations/tests/assignments/) |
+| 근무 일정 | [calendar](apps/operations/features/calendar/) | [규칙](apps/operations/domain/calendar/) | [검증](apps/operations/tests/calendar/) |
+| 출퇴근 | [attendance](apps/operations/features/attendance/) | [규칙](apps/operations/domain/attendance/) | [검증](apps/operations/tests/attendance/) |
+| 고객 관리 | [customers](apps/operations/features/customers/) | [규칙](apps/operations/domain/customers/) | [검증](apps/operations/tests/customers/) |
+| 근태 정산 | [office](apps/operations/app/office/) | [규칙](apps/operations/domain/office/) | [검증](apps/operations/tests/office/) |
+| 메뉴 관리 | [손님용](apps/menu/features/catalog/) | [편집기](apps/menu/features/editor/) | [검증](apps/menu/tests/) |
+
+[Android 앱](apps/android/)　·　[문자와 푸시](apps/operations/integrations/)　·　[서비스 게이트웨이](services/)　·　[시스템 구조](docs/architecture.md)
+
+<details>
+<summary><b>직원 권한, 예약 알림, 태블릿과 기기별 동작 자세히 보기</b></summary>
 
 | 어디서 | 할 수 있는 일 |
 | --- | --- |
@@ -22,30 +50,7 @@
 | **알림** | 예약 등록·변경과 예약일 기준 안내, 수동 재발송, 직원별 앱 푸시를 처리합니다. 테이블·내부 메모만 바뀐 수정은 고객 문자 재발송 대상에서 제외합니다. 공개본에서 실제 발송은 기본으로 꺼져 있습니다. [발송 구현](apps/operations/integrations/) |
 | **매장 태블릿·Android** | 태블릿 역할은 예약을 조회하고 5분마다 연결을 다시 확인합니다. Android 설치형 앱은 같은 직원 앱에 기기 연락처·파일 선택을 연결합니다. [태블릿 연결](apps/operations/domain/platform/tablet-connection.mjs) · [Android 앱](apps/android/) |
 
-### 근태 정산 웹
-
-캡스 엑셀이나 ZIP을 열면 직원·영업일별로 앱의 출퇴근 기록과 대조합니다. 예를 들어 캡스에 출근 **18:00**, 퇴근 **#REF!**, 앱에 퇴근 **다음 날 00:10**이 있으면 두 출처를 조합합니다. 출근·퇴근 양쪽을 독립적으로 판단하며, 어느 쪽에도 값이 없는 칸은 담당자가 확인합니다. [정산 웹 실행 및 대조 기준](apps/operations/app/office/)
-
-![근태 정산 웹에서 예제 직원의 엑셀을 연 화면. 가운데 일별 근태와 급여, 오른쪽 근무 스케줄이 보인다.](docs/screenshots/payroll.png)
-
-### 전자 메뉴판
-
-손님은 분류를 눌러 메뉴명, 가격, 단위, 설명과 사진을 봅니다. 매장에서는 데스크톱 편집 화면으로 메뉴 순서와 가격을 바꾸거나 표를 붙여넣습니다. 다른 기기가 먼저 저장하면 버전 충돌을 감지합니다. [메뉴판 실행 및 소스](apps/menu/)
-
-<img src="docs/screenshots/menu.png" width="480" alt="한우 분류에서 네 가지 예제 메뉴의 이름, 설명, 단위와 가격을 열람하는 전자 메뉴판" />
-
-## 코드 지도
-
-| 경로 | 역할 |
-| --- | --- |
-| [apps/operations/app](apps/operations/app/) | iPhone PWA 진입점, API 라우트와 근태 정산 웹 |
-| [apps/operations/features](apps/operations/features/) | 예약·배정·출퇴근·스케줄·직원·고객·설정 화면 |
-| [apps/operations/domain](apps/operations/domain/) | 예약 집계, 영업일, 근무 원장, 역할 검사 등 업무 규칙 |
-| [apps/operations/integrations](apps/operations/integrations/) | 예약 문자·일괄 문자·웹 푸시 발송 어댑터 |
-| [apps/operations/tests](apps/operations/tests/) | 기능별 회귀 테스트 |
-| [apps/menu](apps/menu/) | 전자 메뉴판, 편집기, 메뉴 저장소와 사진 API |
-| [apps/android](apps/android/) | Android WebView와 네이티브 연락처 선택기 |
-| [services](services/) | 직원 앱·정산 웹·메뉴 게이트웨이와 예약 작업 스케줄러 |
+</details>
 
 **기술 구성**　React · TypeScript · Vinext · Cloudflare Workers / D1 / R2 · ExcelJS · Android WebView
 
@@ -57,4 +62,4 @@
 | [전자 메뉴판 설치](apps/menu/#로컬-실행) | Node.js 22.13 이상, npm | 메뉴판 `localhost:5176` |
 | [Android 빌드](apps/android/#빌드) | JDK 17, Android SDK 36 | 로컬 디버그 APK 생성 |
 
-공개본은 빈 로컬 데이터베이스에서 시작합니다. 운영 데이터, 개인 서류, API 키와 서명키는 포함하지 않습니다. [시스템 구조·검증 명령](docs/architecture.md) · [서드파티 라이선스](docs/third-party.md)
+모든 화면은 예시 데이터로 촬영했습니다. 공개본은 빈 로컬 데이터베이스에서 시작합니다. 운영 데이터, 개인 서류, API 키와 서명키는 포함하지 않습니다. [시스템 구조·검증 명령](docs/architecture.md) · [서드파티 라이선스](docs/third-party.md)
