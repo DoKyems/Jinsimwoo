@@ -1,36 +1,36 @@
-# 진심우 · 앱별 소스 안내
+# Jinsimwoo · App guide
 
-[전체 화면 보기](../README.md)　·　[시스템 구조](../docs/architecture.md)　·　[서비스 연결](../services/)
+[Screenshots](../README.md#a-shift-at-jinsimwoo) · [Architecture](../docs/architecture.md) · [Services](../services/)
 
-| 사용하는 사람 | 시작할 폴더 | 주요 기능 |
+| User | Start here | Main tasks |
 | :--- | :--- | :--- |
-| 홀 직원과 예약 담당자 | [operations/](operations/) | 예약, 테이블 배정, 근무 일정과 출퇴근 |
-| 정산 담당자 | [operations/app/office/](operations/app/office/) | 앱과 엑셀의 출퇴근 기록 대조 |
-| 손님과 메뉴 관리자 | [menu/](menu/) | 메뉴 조회와 가격·사진 편집 |
-| Android 사용자 | [android/](android/) | 직원 웹앱과 기기의 연락처·파일 선택 기능 연결 |
+| Floor staff and reservation desk | [operations/](operations/) | Manage reservations, table coverage, shifts and time records. |
+| Payroll staff | [operations/app/office/](operations/app/office/) | Reconcile app records with time clock spreadsheets. |
+| Guests and menu editors | [menu/](menu/) | Browse dishes and update prices and photos. |
+| Android users | [android/](android/) | Use the device’s contact and file pickers from the staff app. |
 
-## 코드를 따라가는 세 가지 예시
+## Three workflows in the code
 
-### 01　단체 예약이 두 테이블을 쓰는 경우
+### 01　One party occupies two tables
 
-[예약 화면](operations/features/reservations/) → [예약 집계 규칙](operations/domain/reservations/) → [테스트](operations/tests/reservations/)
+[Reservation screen](operations/features/reservations/) → [Counting rules](operations/domain/reservations/) → [Tests](operations/tests/reservations/)
 
-테이블은 두 곳에 표시하되 예약 건수와 인원은 한 번만 집계합니다. 시간별로 담당 직원을 바꾸는 로직은 [배정 모듈](operations/domain/assignments/)에서 관리합니다.
+The booking appears at both tables, but the party counts once in booking and guest totals. The [assignment module](operations/domain/assignments/) handles changes in table coverage during service.
 
-### 02　자정을 넘겨 퇴근한 경우
+### 02　A shift ends after midnight
 
-[출퇴근 화면](operations/features/attendance/) → [영업일 처리](operations/domain/attendance/) → [정산 규칙](operations/domain/office/) → [테스트](operations/tests/office/)
+[Time clock](operations/features/attendance/) → [Business day](operations/domain/attendance/) → [Reconciliation](operations/domain/office/) → [Tests](operations/tests/office/)
 
-정산 웹은 직원 앱과 같은 서버의 `/office` 경로에서 실행됩니다. 한국 시간 정오를 기준으로 영업일을 나눈 뒤, 엑셀과 앱의 출근 및 퇴근 값을 각각 대조합니다.
+The dashboard runs at `/office` on the staff app server. It groups shifts by business day, starting at noon in Korea, then compares clock-in and clock-out times separately across the spreadsheet and app.
 
-### 03　두 기기에서 같은 메뉴를 수정한 경우
+### 03　Two devices edit the same menu
 
-[메뉴 편집기](menu/features/editor/) → [메뉴 테스트](menu/tests/) → [손님용 화면](menu/features/catalog/)
+[Staff editor](menu/features/editor/) → [Menu tests](menu/tests/) → [Guest catalog](menu/features/catalog/)
 
-먼저 저장한 기기와 뒤에 저장하는 기기의 버전이 다르면 충돌을 감지합니다. 편집기와 손님용 메뉴는 같은 앱에서 별도 화면으로 나뉩니다.
+The server detects a conflict if another device saves a change after the editor loads. Staff and guests use separate screens within the same app.
 
-## 개발 환경
+## Development setup
 
-- [직원 앱과 정산 웹](operations/#로컬-실행)　Node.js 22.13 이상 · pnpm · 기본 포트 3000
-- [전자 메뉴판](menu/#로컬-실행)　Node.js 22.13 이상 · npm · 기본 포트 5176
-- [Android 빌드](android/#빌드)　JDK 17 · Android SDK 36
+- [Staff app and dashboard](operations/#local-setup) · Node.js 22.13+ · pnpm · Port 3000
+- [Digital menu](menu/#local-setup) · Node.js 22.13+ · npm · Port 5176
+- [Android build](android/#build) · JDK 17 · Android SDK 36
