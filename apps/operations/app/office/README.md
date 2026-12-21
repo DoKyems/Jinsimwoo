@@ -1,16 +1,24 @@
-# 근태 정산 웹
+# Timekeeping dashboard
 
-매장에 있는 직원은 앱에서 출퇴근을 기록하고, 정산 담당자는 이 화면에서 캡스 파일과 대조합니다. 직원 앱을 먼저 실행하고 권한이 있는 데모 계정으로 로그인한 뒤 [/office](http://localhost:3000/office)를 여세요. [로컬 설정](../../README.md)
+Staff clock in and out in the app. The person responsible for payroll compares those records with an export from the restaurant’s CAPS time clock.
 
-| 캡스 파일의 출근 또는 퇴근 칸 | 정산에 사용하는 값 |
-| --- | --- |
-| 정상 시각 | 캡스 시각 |
-| 빈칸·엑셀 오류·해석할 수 없는 문자열 | 같은 직원·영업일의 앱 기록이 있으면 그 시각 |
-| 양쪽 모두 비어 있음 | 담당자가 확인할 항목으로 유지 |
+Follow the [staff app setup guide](../../README.md#local-setup), sign in with a demo account that has access to the dashboard and open [/office](http://localhost:3000/office).
 
-자정을 넘긴 퇴근은 다음 날의 시각으로 계산합니다. 출근과 퇴근을 각각 대조하므로 퇴근 칸만 잘못됐을 때 정상 출근 시각은 그대로 쓸 수 있습니다.
+## How the dashboard reconciles records
 
-- [엑셀·ZIP 처리](../../domain/office/office-workbook.mjs)
-- [근무 시간 계산](../../domain/attendance/payroll-attendance.mjs)
-- [백그라운드 파일 처리](office-worker.ts)
-- [검증 사례](../../tests/attendance/caps-attendance.test.mjs)
+The dashboard checks clock-in and clock-out times separately for each employee and business day.
+
+| CAPS entry | Time used for payroll |
+| :--- | :--- |
+| Valid time | Use the CAPS value. |
+| Blank cell, spreadsheet error or unreadable value | Use the matching app record if available. |
+| No usable time in either source | Flag the entry for staff review. |
+
+If a shift starts at **6:00 p.m.** and ends at **12:10 a.m.**, the clock-out belongs to the following calendar date. A missing CAPS clock-out can be filled from the app while preserving the original CAPS clock-in.
+
+## Source guide
+
+- [Excel and ZIP imports](../../domain/office/office-workbook.mjs)
+- [Hours worked](../../domain/attendance/payroll-attendance.mjs)
+- [Background file processing](office-worker.ts)
+- [Reconciliation tests](../../tests/attendance/caps-attendance.test.mjs)
