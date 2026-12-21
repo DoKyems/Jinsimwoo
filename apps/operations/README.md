@@ -1,28 +1,28 @@
-# 직원 앱
+# Staff app
 
-예약, 출퇴근, 시간별 배정을 한 자리에서 관리하는 모바일 중심 앱입니다. 테이블은 실제 좌석 순서에 맞춰 룸 **4·3·2·1**, 홀 **7·8·9**로 표시합니다.
+Staff use the mobile app to manage bookings, table coverage and shifts. The booking screen follows the restaurant’s floor plan, with private rooms **4, 3, 2, 1** and dining room tables **7, 8, 9**.
 
-| 화면 | 담당 업무 |
-| --- | --- |
-| 예약 현황 | 날짜별 건수와 인원, 테이블별 예약, 여러 테이블을 사용하는 단체 예약 |
-| 배정표 | 왼쪽에 직원 이름, 위쪽에 시간. 칸을 눌러 테이블을 선택하고 현재 시각에 해당하는 배정을 확인 |
-| 근무 스케줄 | 날짜별 예정 인원과 실제 출퇴근 구분. 근태 정산 웹에서 같은 기록 사용 |
-| 직원 정보 | 역할별 접근 제어. 민감한 직원 정보와 서류는 별도 저장 경로 사용 |
+| Screen | What staff can do |
+| :--- | :--- |
+| Reservations | Check daily booking and guest totals, view reservations by table and seat one party at multiple tables. |
+| Assignments | Tap a cell at the intersection of a staff member and a handover time to assign a table. The current time determines which assignments are active. |
+| Shift calendar | Compare the planned roster with recorded hours. The timekeeping dashboard uses the same records. |
+| Staff records | View information according to role. The app stores sensitive staff details and documents separately. |
 
-### iPhone 홈 화면 웹앱
+## iPhone Home Screen app
 
-iPhone용 진심우는 이 폴더의 웹앱(PWA)입니다. iPhone에서 접속 가능한 HTTPS 주소를 Safari로 열고 **공유 → 홈 화면에 추가**를 선택하면 진심우 아이콘으로 실행할 수 있습니다. 홈 화면 아이콘과 브라우저는 같은 예약·배정·출퇴근 코드를 사용합니다.
+The iPhone version is a progressive web app (PWA). Open an HTTPS deployment in Safari and select **Share → Add to Home Screen**. The standalone app and browser use the same booking, assignment and timekeeping code.
 
-| 찾는 내용 | 소스 |
-| --- | --- |
-| 예약·배정·출퇴근 화면과 설치 안내 | [직원 앱](app/crew-app.tsx) |
-| 홈 화면 아이콘, 앱 이름, 상태 표시줄 설정 | [iPhone 메타데이터](app/layout.tsx) |
-| 아이콘을 눌렀을 때 열리는 주소와 독립 실행 모드 | [웹앱 매니페스트](public/manifest.webmanifest) |
-| 네트워크 오류 시 안내와 푸시 수신 처리 | [서비스 워커](public/sw.js) |
+| Feature | Source |
+| :--- | :--- |
+| Staff screens and installation prompts | [App entry point](app/crew-app.tsx) |
+| Icon, app name and status bar | [iPhone metadata](app/layout.tsx) |
+| Start URL and standalone mode | [Web app manifest](public/manifest.webmanifest) |
+| Offline notices and push notifications | [Service worker](public/sw.js) |
 
-### 로컬 실행
+## Local setup
 
-Node.js 22.13 이상과 pnpm을 사용합니다. 이 폴더에서 실행하세요.
+Use Node.js 22.13 or later and pnpm. Run these commands in this directory.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -32,17 +32,21 @@ pnpm run db:local
 pnpm run dev
 ```
 
-`setup:local`이 출력한 최초 설정 주소를 같은 기기에서 열고 데모 매장을 등록하세요. 설정이 끝나면 [직원 앱](http://localhost:3000/)에서 로그인할 수 있습니다. 생성된 키는 로컬의 `.dev.vars`에 저장됩니다. 시연에는 가상의 이름과 연락처를 사용하세요.
+1. On the same device, open the setup URL printed by `setup:local`.
+2. Register a demo restaurant using fictional names and contact details. Generated keys stay in the local `.dev.vars` file.
+3. Sign in to the [staff app](http://localhost:3000/).
 
-`pnpm test`로 예약, 출퇴근, 배정, 정산 규칙을 검사합니다.
+Run `pnpm test` to check reservations, time records, table assignments and attendance reconciliation.
 
-### 코드 탐색
+## Source guide
 
-- [app](app/) — iPhone 앱 진입점, 정산 화면, 서버 요청 진입점
-- [features](features/) — 예약·배정·출퇴근·스케줄 등 업무별 화면
-- [domain](domain/) — 배정·예약·근태·계정 규칙
-- [integrations](integrations/) — 외부 문자·푸시 연결
-- [tests](tests/) — 기능별 테스트
-- [lib](lib/) — 인증, 데이터 저장, 역할별 조회
-- [drizzle](drizzle/) — 로컬 데이터베이스 스키마
-- [근태 정산 웹](app/office/) — 같은 서버의 사무용 화면
+| Directory | Contents |
+| :--- | :--- |
+| [app](app/) | PWA entry point, dashboard and server routes |
+| [features](features/) | Screens grouped by task |
+| [domain](domain/) | Rules for assignments, reservations, timekeeping and accounts |
+| [integrations](integrations/) | SMS and push delivery |
+| [tests](tests/) | Tests grouped by feature |
+| [lib](lib/) | Authentication, storage and role-based queries |
+| [drizzle](drizzle/) | Local database schema |
+| [app/office](app/office/) | Timekeeping dashboard on the same server |
