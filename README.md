@@ -25,6 +25,24 @@ Jinsimwoo’s owner commissioned me to build a staff app, a timekeeping dashboar
 > **Which shift does a 12:10 a.m. clock-out belong to?**  
 > The business day starts at noon in Korea. If CAPS records a **6:00 p.m.** start but the clock-out cell contains an error, the dashboard can pair it with the app’s **12:10 a.m.** clock-out the next day. If neither source has a time, staff review the entry.
 
+## Three cases from a restaurant shift
+
+### A reservation moves to another table
+
+A party of six may occupy two tables. Counting table entries would turn six guests into twelve, so the reservation is the unit for the guest total. Moving the party changes floor coverage. The guest still has the same booking, so the app skips the confirmation text. The [personal assignment view](apps/operations/domain/assignments/personal-view.mjs) shows each staff member the tables they cover.
+
+### A shift crosses midnight
+
+For a 6 p.m. start and a 1 a.m. finish, grouping punches by calendar date would separate the two ends of the shift. The attendance workflow uses a noon boundary in Korea to keep late finishes with the previous service day. A split shift needs the opposite treatment. Collapsing 5–7 p.m. and 8–11 p.m. into one span would count an unpaid hour.
+
+The [payroll logic](apps/operations/domain/attendance/payroll-attendance.mjs) keeps compact punch records when older shifts leave the 30-shift operational archive. [Attendance tests](apps/operations/tests/attendance/caps-attendance.test.mjs) cover record reconciliation and cases that require a manager’s review.
+
+### Two devices edit the menu at once
+
+Suppose two editors open revision 12. The first saves a price change, creating revision 13. If the second submits an older copy, the [menu store](apps/menu/lib/menu-store.ts) returns HTTP 409. The editor can reload the current menu and retry without silently discarding the new price.
+
+Menu records live in D1 and photos in R2. The store checks photo references and delays cleanup of unused images for seven days, with at most 25 deletions per pass. [Menu storage tests](apps/menu/tests/menu-store.test.mjs) exercise the save and cleanup rules.
+
 ## Code by feature
 
 | Feature | Interface | Business logic | Tests |
